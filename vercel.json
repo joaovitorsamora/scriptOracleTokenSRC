@@ -1,7 +1,7 @@
 {
   "functions": {
-    "api/trigger-oracle.js": { "runtime": "nodejs18.x" },
-    "api/oracle-status.js": { "runtime": "nodejs18.x" },
-    "api/contract-data.js": { "runtime": "nodejs18.x" }
+    "api/trigger-oracle.js": { "runtime": "nodejs" },
+    "api/oracle-status.js": { "runtime": "nodejs" },
+    "api/contract-data.js": { "runtime": "nodejs" }
   }
 }
