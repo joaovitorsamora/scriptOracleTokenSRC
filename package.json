@@ -6,7 +6,7 @@
   "scripts": {
     "test": "echo \"No tests yet\" && exit 0"
   },
-  "keywords": ["backend", "oracle", "tokens", "nodejs", "serverless"],
+  "keywords": ["backend", "oracle", "tokens", "serverless", "nodejs"],
   "author": "João",
   "license": "ISC",
   "dependencies": {

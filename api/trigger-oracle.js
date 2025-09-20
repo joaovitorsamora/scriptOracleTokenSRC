@@ -39,7 +39,10 @@ async function updateContractVolume() {
   const currentVolume = await contract.currentSearchVolume();
   const newVolume = await getSearchVolume();
   const change = Math.abs((newVolume - currentVolume) / currentVolume);
-  if (change < 0.1) return { success: true, message: 'Mudança insignificante, não atualizada' };
+
+  if (change < 0.1) {
+    return { success: true, message: 'Mudança insignificante, não atualizada' };
+  }
 
   const gasEstimate = await contract.updateSearchVolume.estimateGas(newVolume);
   const feeData = await provider.getFeeData();
@@ -50,6 +53,7 @@ async function updateContractVolume() {
     gasPrice: increasedGasPrice
   });
   const receipt = await tx.wait();
+
   return { success: true, newVolume, txHash: tx.hash, blockNumber: receipt.blockNumber };
 }
 
@@ -64,4 +68,10 @@ module.exports = async (req, res) => {
     console.error('❌ Erro ao atualizar contrato:', err.message);
     res.status(500).json({ success: false, error: err.message });
   }
+};
+
+// Configuração de cron da Vercel
+export const config = {
+  runtime: "nodejs18.x",
+  schedule: "0 */6 * * *" // executa a cada 6 horas
 };
