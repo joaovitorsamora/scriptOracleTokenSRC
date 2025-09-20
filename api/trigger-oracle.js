@@ -1,26 +1,26 @@
 const { ethers } = require('ethers');
 require('dotenv').config();
 
-// Configuração do provider e wallet
+// Provider e wallet
 const provider = new ethers.JsonRpcProvider(process.env.BSC_TESTNET_RPC);
 const wallet = new ethers.Wallet(process.env.PRIVATE_KEY, provider);
 
-// Configuração do contrato
+// Contrato
 const contractAddress = process.env.CONTRACT_ADDRESS;
 const contractABI = [
   {
-    "inputs": [{"internalType":"uint256","name":"newVolume","type":"uint256"}],
-    "name": "updateSearchVolume",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
+    inputs: [{ internalType: "uint256", name: "newVolume", type: "uint256" }],
+    name: "updateSearchVolume",
+    outputs: [],
+    stateMutability: "nonpayable",
+    type: "function"
   },
   {
-    "inputs": [],
-    "name": "currentSearchVolume",
-    "outputs": [{"internalType":"uint256","name":"","type":"uint256"}],
-    "stateMutability": "view",
-    "type": "function"
+    inputs: [],
+    name: "currentSearchVolume",
+    outputs: [{ internalType: "uint256", name: "", type: "uint256" }],
+    stateMutability: "view",
+    type: "function"
   }
 ];
 const contract = new ethers.Contract(contractAddress, contractABI, wallet);
@@ -34,15 +34,13 @@ async function getSearchVolume() {
   return Math.floor(baseVolume * randomFactor * timeFactor);
 }
 
-// Atualiza o contrato
+// Atualiza contrato
 async function updateContractVolume() {
   const currentVolume = await contract.currentSearchVolume();
   const newVolume = await getSearchVolume();
   const change = Math.abs((newVolume - currentVolume) / currentVolume);
 
-  if (change < 0.1) {
-    return { success: true, message: 'Mudança insignificante, não atualizada' };
-  }
+  if (change < 0.1) return { success: true, message: 'Mudança insignificante, não atualizada' };
 
   const gasEstimate = await contract.updateSearchVolume.estimateGas(newVolume);
   const feeData = await provider.getFeeData();
@@ -60,7 +58,6 @@ async function updateContractVolume() {
 // Função serverless
 module.exports = async (req, res) => {
   console.log(`⏰ Trigger Oracle executado em: ${new Date().toISOString()}`);
-
   try {
     const result = await updateContractVolume();
     res.status(200).json(result);
@@ -72,6 +69,5 @@ module.exports = async (req, res) => {
 
 // Configuração de cron da Vercel
 export const config = {
-  runtime: "nodejs18.x",
   schedule: "0 */6 * * *" // executa a cada 6 horas
 };

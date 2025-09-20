@@ -7,11 +7,11 @@ const wallet = new ethers.Wallet(process.env.PRIVATE_KEY, provider);
 const contractAddress = process.env.CONTRACT_ADDRESS;
 const contractABI = [
   {
-    "inputs": [],
-    "name": "currentSearchVolume",
-    "outputs": [{"internalType":"uint256","name":"","type":"uint256"}],
-    "stateMutability": "view",
-    "type": "function"
+    inputs: [],
+    name: "currentSearchVolume",
+    outputs: [{ internalType: "uint256", name: "", type: "uint256" }],
+    stateMutability: "view",
+    type: "function"
   }
 ];
 

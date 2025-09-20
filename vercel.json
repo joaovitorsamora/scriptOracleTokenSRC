@@ -1,7 +1,5 @@
 {
-  "functions": {
-    "api/trigger-oracle.js": { "runtime": "nodejs" },
-    "api/oracle-status.js": { "runtime": "nodejs" },
-    "api/contract-data.js": { "runtime": "nodejs" }
-  }
+  "builds": [
+    { "src": "api/**/*.js", "use": "@vercel/node" }
+  ]
 }
