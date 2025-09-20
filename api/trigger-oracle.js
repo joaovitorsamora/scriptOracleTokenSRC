@@ -34,39 +34,54 @@ async function getSearchVolume() {
   return Math.floor(baseVolume * randomFactor * timeFactor);
 }
 
-// Atualiza contrato
+// Atualiza contrato - CORRIGIDO
 async function updateContractVolume() {
-  const currentVolume = await contract.currentSearchVolume();
-  const newVolume = await getSearchVolume();
-  const change = Math.abs((newVolume - currentVolume) / currentVolume);
+  try {
+    const currentVolume = await contract.currentSearchVolume();
+    
+    // Converter BigInt para número para cálculos
+    const currentVolumeNum = Number(currentVolume);
+    const newVolume = await getSearchVolume();
+    
+    // Calcular mudança percentual
+    const change = Math.abs((newVolume - currentVolumeNum) / currentVolumeNum);
 
-  if (change < 0.1) {
+    if (change < 0.1) {
+      return { 
+        success: true, 
+        message: 'Mudança insignificante (<10%), não atualizou',
+        currentVolume: currentVolumeNum,
+        newVolume: newVolume
+      };
+    }
+
+    // Estimar gas - converter newVolume para BigInt para a chamada do contrato
+    const gasEstimate = await contract.updateSearchVolume.estimateGas(BigInt(newVolume));
+    
+    // Obter preço do gas e aumentar 20%
+    const feeData = await provider.getFeeData();
+    const increasedGasPrice = (feeData.gasPrice * 120n) / 100n;
+
+    // Enviar transação
+    const tx = await contract.updateSearchVolume(BigInt(newVolume), {
+      gasLimit: gasEstimate,
+      gasPrice: increasedGasPrice
+    });
+    
+    const receipt = await tx.wait();
+
     return { 
       success: true, 
-      message: 'Mudança insignificante (<10%), não atualizou',
-      currentVolume: parseInt(currentVolume),
-      newVolume: newVolume
+      newVolume, 
+      txHash: tx.hash, 
+      blockNumber: receipt.blockNumber,
+      gasUsed: receipt.gasUsed.toString()
     };
+    
+  } catch (error) {
+    console.error('Erro em updateContractVolume:', error);
+    throw error;
   }
-
-  const gasEstimate = await contract.updateSearchVolume.estimateGas(newVolume);
-  const feeData = await provider.getFeeData();
-  const increasedGasPrice = Math.floor(Number(feeData.gasPrice) * 1.2);
-
-  const tx = await contract.updateSearchVolume(newVolume, {
-    gasLimit: gasEstimate,
-    gasPrice: increasedGasPrice
-  });
-  
-  const receipt = await tx.wait();
-
-  return { 
-    success: true, 
-    newVolume, 
-    txHash: tx.hash, 
-    blockNumber: receipt.blockNumber,
-    gasUsed: receipt.gasUsed.toString()
-  };
 }
 
 // Função serverless
