@@ -112,3 +112,8 @@ module.exports = async (req, res) => {
     });
   }
 };
+
+// Configuração específica para esta função no Vercel
+exports.config = {
+  maxDuration: 30, // 30 segundos
+};
