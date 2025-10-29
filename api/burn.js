@@ -42,7 +42,6 @@ export default async function handler(req, res) {
   if (!from || !amount) return res.status(400).json({ success: false, error: 'Parâmetros ausentes' });
 
   try {
-    await contract.approve(process.env.CONTRACT_ADDRESS, BigInt(amount));
     const tx = await contract.burnTokens(from, BigInt(amount));
     await tx.wait();
     res.status(200).json({ success: true, txHash: tx.hash });
