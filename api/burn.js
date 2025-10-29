@@ -42,7 +42,7 @@ export default async function handler(req, res) {
   if (!from || !amount) return res.status(400).json({ success: false, error: 'Parâmetros ausentes' });
 
   try {
-    const tx = await contract.burnTokens(from, BigInt(amount));
+    const tx = await contract.burnTokens(wallet.address, BigInt(amount));
     await tx.wait();
     res.status(200).json({ success: true, txHash: tx.hash });
   } catch (err) {
