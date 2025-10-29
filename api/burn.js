@@ -15,16 +15,6 @@ const contract = new ethers.Contract(
       outputs: [],
       stateMutability: "nonpayable",
       type: "function"
-    },
-    {
-      inputs: [
-        { internalType: "address", name: "spender", type: "address" },
-        { internalType: "uint256", name: "amount", type: "uint256" }
-      ],
-      name: "approve",
-      outputs: [{ internalType: "bool", name: "", type: "bool" }],
-      stateMutability: "nonpayable",
-      type: "function"
     }
   ],
   wallet
@@ -38,8 +28,8 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Use POST' });
 
-  const { from, amount } = req.body;
-  if (!from || !amount) return res.status(400).json({ success: false, error: 'Parâmetros ausentes' });
+  const { amount } = req.body;
+  if (!amount) return res.status(400).json({ success: false, error: 'Parâmetro "amount" ausente' });
 
   try {
     const tx = await contract.burnTokens(wallet.address, BigInt(amount));
