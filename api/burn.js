@@ -1,6 +1,6 @@
 import { ethers } from 'ethers';
 
-const provider = new ethers.JsonRpcProvider(process.env.BSC_TESTNET_RPC);
+const provider = new ethers.JsonRpcProvider(process.env.BSC_TESTNET_RPC); // ou BSC_MAINNET_RPC se estiver na mainnet
 const wallet = new ethers.Wallet(process.env.PRIVATE_KEY, provider);
 
 const contract = new ethers.Contract(
@@ -8,10 +8,9 @@ const contract = new ethers.Contract(
   [
     {
       inputs: [
-        { internalType: "address", name: "from", type: "address" },
         { internalType: "uint256", name: "amount", type: "uint256" }
       ],
-      name: "burnTokens",
+      name: "burn",
       outputs: [],
       stateMutability: "nonpayable",
       type: "function"
@@ -32,7 +31,7 @@ export default async function handler(req, res) {
   if (!amount) return res.status(400).json({ success: false, error: 'Parâmetro "amount" ausente' });
 
   try {
-    const tx = await contract.burnTokens(wallet.address, BigInt(amount));
+    const tx = await contract.burn(BigInt(amount));
     await tx.wait();
     res.status(200).json({ success: true, txHash: tx.hash });
   } catch (err) {
