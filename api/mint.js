@@ -15,6 +15,13 @@ const contract = new ethers.Contract(
       outputs: [],
       stateMutability: "nonpayable",
       type: "function"
+    },
+    {
+      inputs: [],
+      name: "owner",
+      outputs: [{ internalType: "address", name: "", type: "address" }],
+      stateMutability: "view",
+      type: "function"
     }
   ],
   wallet
@@ -32,6 +39,11 @@ export default async function handler(req, res) {
   if (!to || !amount) return res.status(400).json({ success: false, error: 'Parâmetros ausentes' });
 
   try {
+    const owner = await contract.owner();
+    if (wallet.address.toLowerCase() !== owner.toLowerCase()) {
+      return res.status(403).json({ success: false, error: 'Somente o owner pode mintar tokens' });
+    }
+
     const tx = await contract.mintTokens(to, BigInt(amount));
     await tx.wait();
     res.status(200).json({ success: true, txHash: tx.hash });
